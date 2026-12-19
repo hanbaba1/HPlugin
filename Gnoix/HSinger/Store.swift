@@ -421,15 +421,11 @@ enum HSignEngine {
             }
 
             log("正在签名…")
-            let signed = try ZSignBridge.signAppFolder(
+            try ZSignBridge.signAppFolder(
                 appURL.path, p12Path: cert.p12URL.path,
                 password: password,
                 provisionPath: cert.provURL.path,
                 bundleId: customBundleID.isEmpty ? nil : customBundleID)
-            guard signed else {
-                log("签名失败")
-                return .failure(HSignError.engine(-2))
-            }
 
             let baseName = ipa.deletingPathExtension().lastPathComponent
             let outURL = HSignPaths.uniqueURL(in: HSignPaths.signed,
