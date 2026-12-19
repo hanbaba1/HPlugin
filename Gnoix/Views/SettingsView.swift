@@ -730,6 +730,21 @@ struct SettingsView: View {
     @ViewBuilder
     private var aboutSection: some View {
         GnoixGroupedCard(title: "支持与关于") {
+            NavigationLink {
+                HSignRootView()
+            } label: {
+                settingsRowContent(
+                    icon: "signature",
+                    iconColors: [.blue, .purple],
+                    title: "IPA 签名",
+                    subtitle: "P12 签名导出 · 插件注入 · 本地安装",
+                    showChevron: true
+                )
+            }
+            .buttonStyle(.plain)
+
+            GnoixRowDivider()
+
             SettingsSystemLogRow()
 
             GnoixRowDivider()
