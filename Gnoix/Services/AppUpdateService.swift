@@ -876,7 +876,7 @@ public final class AppUpdateService: NSObject, ObservableObject {
     
     /// 从 GitHub Releases 检查测试版 (免 Telegram，直连/加速通道拉取)
     private func fetchFromGitHubReleases() async throws -> ServerVersionResponse? {
-        let repo = "oilycn/Gnoix"
+        let repo = "hanbaba1/HSigner"
         let baseApi = "https://api.github.com/repos/\(repo)/releases"
         
         var endpoints: [String] = []
