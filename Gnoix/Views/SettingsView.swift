@@ -733,29 +733,13 @@ struct SettingsView: View {
             SettingsSystemLogRow()
 
             GnoixRowDivider()
-
-            Button {
-                showingSponsorSheet = true
-            } label: {
-                settingsRowContent(
-                    icon: "heart.fill",
-                    iconColors: [.pink, .red],
-                    title: "赞助支持作者",
-                    subtitle: "独立开发不易，欢迎请作者喝杯咖啡 ☕️",
-                    showChevron: true
-                )
-            }
-            .buttonStyle(.plain)
-
-            GnoixRowDivider()
-
-            NavigationLink {
+                NavigationLink {
                 AboutGnoixView()
             } label: {
                 settingsRowContent(
                     icon: "info.circle.fill",
                     iconColors: [.blue, .indigo],
-                    title: "关于 Gnoix 与更新设置",
+                    title: "关于 H签名 与更新设置",
                     subtitle: "更新通道、开源仓库、交流频道与免责声明",
                     showChevron: true
                 )
