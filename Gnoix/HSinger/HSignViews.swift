@@ -2,6 +2,14 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 
+extension UTType {
+    static var ipaFile: UTType { UTType(filenameExtension: "ipa") ?? .data }
+    static var p12File: UTType { UTType(filenameExtension: "p12") ?? .data }
+    static var provFile: UTType { UTType(filenameExtension: "mobileprovision") ?? .data }
+    static var dylibFile: UTType { UTType(filenameExtension: "dylib") ?? .data }
+    static var debFile: UTType { UTType(filenameExtension: "deb") ?? .data }
+}
+
 /// H签名自有功能：IPA 签名导出（P12 + 插件注入 + 本地安装）。
 /// 容器运行、Apple ID 申请证书、免 JIT 由容器/AutoSign 负责，这里不重复。
 struct HSignRootView: View {

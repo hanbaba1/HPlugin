@@ -208,10 +208,10 @@ final class HSignStore: ObservableObject {
             let info = HSignProvisionInfo.parse(provData)
             let cert = HSignCert(
                 id: id,
-                name: name.isEmpty ? (info.name.isEmpty ? "我的证书" : info.name) : name,
-                teamName: info.teamName,
-                appID: info.appID,
-                expiry: info.expiry
+                name: name.isEmpty ? ((info?.name ?? "").isEmpty ? "我的证书" : (info?.name ?? "")) : name,
+                teamName: info?.teamName ?? "",
+                appID: info?.appID ?? "",
+                expiry: info?.expiry
             )
             let meta = try JSONEncoder().encode(cert)
             try meta.write(to: folder.appendingPathComponent("meta.json"))
@@ -233,8 +233,8 @@ final class HSignStore: ObservableObject {
             try p12Data.write(to: folder.appendingPathComponent("cert.p12"))
             try provData.write(to: folder.appendingPathComponent("profile.mobileprovision"))
             let info = HSignProvisionInfo.parse(provData)
-            let cert = HSignCert(id: id, name: name, teamName: info.teamName,
-                                   appID: info.appID, expiry: info.expiry)
+            let cert = HSignCert(id: id, name: name, teamName: info?.teamName ?? "",
+                                   appID: info?.appID ?? "", expiry: info?.expiry)
             let meta = try JSONEncoder().encode(cert)
             try meta.write(to: folder.appendingPathComponent("meta.json"))
             HSignKeychain.set(password, for: id.uuidString)
@@ -421,15 +421,13 @@ enum HSignEngine {
             }
 
             log("正在签名…")
-            var signError: NSError?
-            let signed = ZSignBridge.signAppFolder(
+            let signed = try ZSignBridge.signAppFolder(
                 appURL.path, p12Path: cert.p12URL.path,
-                password: password.isEmpty ? nil : password,
+                password: password,
                 provisionPath: cert.provURL.path,
-                bundleId: customBundleID.isEmpty ? nil : customBundleID,
-                error: &signError)
+                bundleId: customBundleID.isEmpty ? nil : customBundleID)
             guard signed else {
-                log(signError?.localizedDescription ?? "签名失败")
+                log("签名失败")
                 return .failure(HSignError.engine(-2))
             }
 
