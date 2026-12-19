@@ -9,8 +9,8 @@
 import Foundation
 
 public enum GnoixGitHubLinks {
-    public static let owner = "oilycn"
-    public static let repo = "Gnoix"
+    public static let owner = "hanbaba1"
+    public static let repo = "HSigner"
 
     public static let repositoryURL = URL(string: "https://github.com/\(owner)/\(repo)")!
     public static let issuesURL = URL(string: "https://github.com/\(owner)/\(repo)/issues")!
