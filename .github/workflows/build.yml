@@ -1,4 +1,4 @@
-name: Build HSigner IPA
+name: Build HPlugin IPA
 
 on:
   push:
@@ -39,10 +39,10 @@ jobs:
               def repl(m):
                   inner = m.group(1)
                   parts = re.split(r'(\\\([^)]*\))', inner)
-                  return '"' + "".join(x if x.startswith("\\(") else x.replace("Gnoix", "H签名") for x in parts) + '"'
+                  return '"' + "".join(x if x.startswith("\\(") else x.replace("Gnoix", "H") for x in parts) + '"'
               line = re.sub(r'"((?:[^"\\]|\\.)*)"', repl, line)
-              line = re.sub(r'H签名(?=[A-Za-z])', 'Gnoix', line)
-              line = re.sub(r'(?<=[A-Za-z])H签名', 'Gnoix', line)
+              line = re.sub(r'H(?=[A-Za-z])', 'Gnoix', line)
+              line = re.sub(r'(?<=[A-Za-z])H', 'Gnoix', line)
               return line
           for p in root.rglob("*.swift"):
               s = p.read_text(errors="ignore")
@@ -54,6 +54,9 @@ jobs:
               dst = root / "AppIcons" / name
               if dst.exists():
                   shutil.copy(src, dst)
+          plist = root / "Info.plist"
+          if plist.exists():
+              plist.write_text(plist.read_text(errors="ignore").replace("H签名", "H"))
           print("rebrand done")
           PYEOF
 
@@ -62,21 +65,21 @@ jobs:
 
       - name: Build unsigned IPA
         env:
-          BUNDLE_ID_OVERRIDE: com.hanzhenghang.hsigner
+          BUNDLE_ID_OVERRIDE: com.hanzhenghang.hplugin
         run: |
           ./build.sh ipa
-          mv Gnoix.ipa HSigner.ipa
-          ls -lh HSigner.ipa
+          mv Gnoix.ipa H.ipa
+          ls -lh H.ipa
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HSigner-IPA
-          path: HSigner.ipa
+          name: H-IPA
+          path: H.ipa
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: H签名多容器 IPA
-          files: HSigner.ipa
+          name: H IPA
+          files: H.ipa
