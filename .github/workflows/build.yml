@@ -33,14 +33,17 @@ jobs:
           python3 - <<'PYEOF'
           import pathlib, re
           root = pathlib.Path("Gnoix")
+          def fix_line(line):
+              if "Gnoix" not in line or not re.search(r'[\u4e00-\u9fff]', line) or "http" in line:
+                  return line
+              def repl(m):
+                  inner = m.group(1)
+                  parts = re.split(r'(\\\([^)]*\))', inner)
+                  return '"' + "".join(x if x.startswith("\\(") else x.replace("Gnoix", "H签名") for x in parts) + '"'
+              return re.sub(r'"((?:[^"\\]|\\.)*)"', repl, line)
           for p in root.rglob("*.swift"):
               s = p.read_text(errors="ignore")
-              lines = []
-              for line in s.splitlines(True):
-                  if "Gnoix" in line and re.search(r'[\u4e00-\u9fff]', line) and '"' in line and "http" not in line:
-                      line = line.replace("Gnoix", "H签名")
-                  lines.append(line)
-              p.write_text("".join(lines))
+              p.write_text("".join(fix_line(l) for l in s.splitlines(True)))
           # alternate icons -> user icon
           import shutil
           src = root / "AppIcons" / "icon-1024.png"
