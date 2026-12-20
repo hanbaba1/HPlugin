@@ -39,10 +39,11 @@ jobs:
               def repl(m):
                   inner = m.group(1)
                   parts = re.split(r'(\\\([^)]*\))', inner)
-                  return '"' + "".join(x if x.startswith("\\(") else x.replace("Gnoix", "H") for x in parts) + '"'
+                  out = "".join(x if x.startswith("\\(") else x.replace("Gnoix", "H") for x in parts)
+                  out = re.sub(r'(?<![A-Za-z])H(?=[A-Z])', 'Gnoix', out)
+                  out = re.sub(r'(?<=[A-Za-z])H(?![A-Za-z])', 'Gnoix', out)
+                  return '"' + out + '"'
               line = re.sub(r'"((?:[^"\\]|\\.)*)"', repl, line)
-              line = re.sub(r'H(?=[A-Za-z])', 'Gnoix', line)
-              line = re.sub(r'(?<=[A-Za-z])H', 'Gnoix', line)
               return line
           for p in root.rglob("*.swift"):
               s = p.read_text(errors="ignore")
