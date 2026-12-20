@@ -9,6 +9,7 @@ struct ContentView: View {
     @EnvironmentObject var themeManager: ThemeManager
     @State private var selectedTab: String = "__plugins__"
     @State private var lastActivatedModuleID: String = ""
+    @State private var showingCertImport: Bool = false
 
     private var modules: [RegisteredModule] {
         ModuleRegistry.shared.sortedModules
@@ -18,6 +19,14 @@ struct ContentView: View {
         TabView(selection: $selectedTab) {
             NavigationStack {
                 PluginManagementView()
+                    .toolbar {
+                        ToolbarItem(placement: .navigationBarLeading) {
+                            Button("导入证书") { showingCertImport = true }
+                        }
+                    }
+                    .sheet(isPresented: $showingCertImport) {
+                        CustomCertImportSheetView()
+                    }
             }
             .tabItem {
                 Label("插件", systemImage: "puzzlepiece.extension.fill")
