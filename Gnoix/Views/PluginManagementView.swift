@@ -532,8 +532,8 @@ struct PluginManagementView: View {
     }
 
     private func pickAndInstallPlugin() {
-        let types: [UTType] = [.zip, .archive, .folder, .item]
-        DocumentPickerHelper.pickDocument(contentTypes: types) { url in
+        let types: [UTType] = [.data, .zip, .archive, .folder, .item, UTType("cn.oily.gnoix.plugin") ?? .data]
+        DocumentPickerHelper.pickDocument(contentTypes: types, asCopy: true) { url in
             isImporting = true
             Task { @MainActor in
                 defer { isImporting = false }
