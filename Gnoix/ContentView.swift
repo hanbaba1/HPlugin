@@ -64,3 +64,72 @@ struct ContentView: View {
         }
     }
 }
+/// 方案 3：系统原生带箭头气泡 Popover（由 UITabBarController 通过 UIPopoverPresentationController 呈现）
+struct PluginFolderNativePopoverView: View {
+    let items: [ShellTabLayout.FolderMenuItem]
+    let onSelectPage: (AppLaunchPage) -> Void
+
+    private var columns: [GridItem] {
+        let count = min(max(items.count, 2), 3)
+        return Array(repeating: GridItem(.fixed(76), spacing: 8), count: count)
+    }
+
+    var body: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            LazyVGrid(columns: columns, spacing: 8) {
+                ForEach(items) { item in
+                    Button {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        onSelectPage(item.page)
+                    } label: {
+                        VStack(spacing: 5) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                                    .fill(item.isSelected ? Color.accentColor.opacity(0.16) : Color(UIColor.tertiarySystemFill))
+                                Image(systemName: item.iconName)
+                                    .font(.system(size: 20, weight: item.isSelected ? .semibold : .regular))
+                                    .symbolRenderingMode(.hierarchical)
+                                    .foregroundStyle(item.isSelected ? Color.accentColor : Color.primary)
+                            }
+                            .frame(width: 44, height: 44)
+
+                            Text(LocalizedStringKey(item.title))
+                                .font(.system(size: 11, weight: item.isSelected ? .semibold : .medium))
+                                .foregroundColor(item.isSelected ? .accentColor : .primary)
+                                .lineLimit(1)
+                        }
+                        .frame(width: 76, height: 68)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(12)
+        }
+    }
+}
+
+#Preview {
+    ContentView()
+        .environmentObject(ThemeManager())
+
+struct ModuleUnavailableView: View {
+    let moduleID: String
+    let isRegistered: Bool
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(systemName: isRegistered ? "hourglass" : "puzzlepiece.extension")
+                .font(.system(size: 34, weight: .light))
+                .foregroundColor(.secondary)
+            Text(isRegistered ? "模块加载中…" : "模块未注册")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundColor(.secondary)
+            Text("id: \(moduleID)")
+                .font(.system(size: 12, design: .monospaced))
+                .foregroundColor(Color.secondary.opacity(0.7))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(uiColor: .systemBackground))
+    }
+}
