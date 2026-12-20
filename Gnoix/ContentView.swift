@@ -109,10 +109,6 @@ struct PluginFolderNativePopoverView: View {
     }
 }
 
-#Preview {
-    ContentView()
-        .environmentObject(ThemeManager())
-
 struct ModuleUnavailableView: View {
     let moduleID: String
     let isRegistered: Bool
