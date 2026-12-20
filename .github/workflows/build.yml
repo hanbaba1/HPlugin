@@ -28,6 +28,29 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pods-
 
+      - name: Rebrand UI strings
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib, re
+          root = pathlib.Path("Gnoix")
+          for p in root.rglob("*.swift"):
+              s = p.read_text(errors="ignore")
+              lines = []
+              for line in s.splitlines(True):
+                  if "Gnoix" in line and re.search(r'[\u4e00-\u9fff]', line) and '"' in line and "http" not in line:
+                      line = line.replace("Gnoix", "H签名")
+                  lines.append(line)
+              p.write_text("".join(lines))
+          # alternate icons -> user icon
+          import shutil
+          src = root / "AppIcons" / "icon-1024.png"
+          for name in ["icon-aurora-glass-1024.png", "icon-classic-blue-1024.png", "icon-obsidian-dark-1024.png", "icon-white-cobalt-1024.png"]:
+              dst = root / "AppIcons" / name
+              if dst.exists():
+                  shutil.copy(src, dst)
+          print("rebrand done")
+          PYEOF
+
       - name: Install CocoaPods dependencies
         run: pod install --repo-update
 
