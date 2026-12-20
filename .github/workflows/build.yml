@@ -40,7 +40,10 @@ jobs:
                   inner = m.group(1)
                   parts = re.split(r'(\\\([^)]*\))', inner)
                   return '"' + "".join(x if x.startswith("\\(") else x.replace("Gnoix", "H签名") for x in parts) + '"'
-              return re.sub(r'"((?:[^"\\]|\\.)*)"', repl, line)
+              line = re.sub(r'"((?:[^"\\]|\\.)*)"', repl, line)
+              line = re.sub(r'H签名(?=[A-Za-z])', 'Gnoix', line)
+              line = re.sub(r'(?<=[A-Za-z])H签名', 'Gnoix', line)
+              return line
           for p in root.rglob("*.swift"):
               s = p.read_text(errors="ignore")
               p.write_text("".join(fix_line(l) for l in s.splitlines(True)))
